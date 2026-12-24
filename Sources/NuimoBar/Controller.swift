@@ -105,8 +105,8 @@ final class Controller: ObservableObject {
         }
     }
 
-    private func show(_ m: LEDMatrix, seconds: Double = 1.0) {
-        if store.config.ledFeedback { device.show(m, seconds: seconds) }
+    private func show(_ m: LEDMatrix, seconds: Double = 1.0, fade: Bool = false) {
+        if store.config.ledFeedback { device.show(m, seconds: seconds, fade: fade) }
     }
 
     // MARK: Timers
@@ -335,7 +335,8 @@ final class Controller: ObservableObject {
             if let v = SystemActions.volume {
                 let new = max(0, min(1, v + Float(turns)))
                 SystemActions.setVolume(new)
-                show(.level(Double(new)))
+                // Without fading, the matrix visibly blinks on every frame while the dial turns.
+                show(.level(Double(new)), fade: true)
             } else {
                 // No software volume on this output: fall back to the volume keys.
                 stepKeys(turns, stepsPerTurn: 16) { SystemActions.press($0 ? .soundUp : .soundDown) }
