@@ -47,12 +47,41 @@ final class NuimoDevice: NSObject, ObservableObject, CBCentralManagerDelegate, C
     private var flyCalibrationCharacteristic: CBCharacteristic?
     private var longPressTimer: Timer?
     private var lastLEDWrite = Date.distantPast
+    private var ledShownUntil = Date.distantPast
     private var pendingLED: Data?
     private var ledFlushScheduled = false
+
+    /// Left idle for several minutes, the Nuimo stops reporting the dial until it
+    /// is touched, although it stays connected. Regular blank frames prevent that.
+    var isKeptAwake: () -> Bool = { false }
+    private static let keepAwakeInterval: TimeInterval = 20
+    private var keepAwakeTimer: Timer?
+    private var keepAwakeActivity: NSObjectProtocol?
 
     override init() {
         super.init()
         central = CBCentralManager(delegate: self, queue: .main)
+        keepAwakeTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            self?.keepAwakeTick()
+        }
+    }
+
+    private func keepAwakeTick() {
+        guard state == .connected, isKeptAwake() else {
+            if let a = keepAwakeActivity { ProcessInfo.processInfo.endActivity(a) }
+            keepAwakeActivity = nil
+            return
+        }
+        // App Nap would otherwise stretch the timer.
+        if keepAwakeActivity == nil {
+            keepAwakeActivity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeping the Nuimo awake")
+        }
+        // A picture can stay up longer than the interval; do not blank it early.
+        let now = Date()
+        if now >= ledShownUntil, now.timeIntervalSince(lastLEDWrite) >= Self.keepAwakeInterval {
+            show(LEDMatrix(), seconds: 0.1)
+        }
     }
 
     // MARK: Hover sensor
@@ -90,6 +119,7 @@ final class NuimoDevice: NSObject, ObservableObject, CBCentralManagerDelegate, C
         }
         pendingLED = nil
         lastLEDWrite = Date()
+        ledShownUntil = lastLEDWrite.addingTimeInterval(Double(data[12]) / 10)
         p.writeValue(data, for: ch, type: .withoutResponse)
     }
 

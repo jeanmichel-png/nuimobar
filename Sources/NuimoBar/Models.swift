@@ -217,6 +217,8 @@ struct Config: Codable {
     /// When set, hover and waves do nothing until switched on with the
     /// "Hover on / off" action, and switch themselves off again when idle.
     var hoverNeedsSwitchingOn = true
+    /// Keeps the dial responsive when idle, at the cost of battery.
+    var keepAwake = false
     var focusMinutes = 25
     var breakMinutes = 5
     /// Show minutes remaining on the Nuimo before calendar events.
@@ -236,6 +238,7 @@ struct Config: Codable {
         ledFeedback = try c.decodeIfPresent(Bool.self, forKey: .ledFeedback) ?? true
         notificationRules = try c.decodeIfPresent([NotificationRule].self, forKey: .notificationRules) ?? []
         hoverNeedsSwitchingOn = try c.decodeIfPresent(Bool.self, forKey: .hoverNeedsSwitchingOn) ?? true
+        keepAwake = try c.decodeIfPresent(Bool.self, forKey: .keepAwake) ?? false
         focusMinutes = try c.decodeIfPresent(Int.self, forKey: .focusMinutes) ?? 25
         breakMinutes = try c.decodeIfPresent(Int.self, forKey: .breakMinutes) ?? 5
         meetingCountdown = try c.decodeIfPresent(Bool.self, forKey: .meetingCountdown) ?? true

@@ -18,6 +18,7 @@ final class Controller: ObservableObject {
         device.onGesture = { [weak self] g in self?.handle(g) }
         device.onRotate = { [weak self] d in self?.handleRotation(d) }
         device.onHover = { [weak self] h in self?.handleHover(h) }
+        device.isKeptAwake = { [weak self] in self?.store.config.keepAwake ?? false }
         device.onRaw = { [weak self] name, bytes in self?.logRaw(name, bytes) }
 
         focus.show = { [weak self] matrix, seconds in self?.device.show(matrix, seconds: seconds) }
