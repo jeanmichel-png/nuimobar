@@ -353,6 +353,9 @@ private struct LivePanel: View {
                 Toggle("Hover must be switched on", isOn: $store.config.hoverNeedsSwitchingOn)
                     .toggleStyle(.checkbox)
                     .help("Hover and waves do nothing until a gesture set to “Hover on / off” switches them on. They switch off again after 15 seconds unused.")
+                Toggle("Keep dial awake", isOn: $store.config.keepAwake)
+                    .toggleStyle(.checkbox)
+                    .help("Without this, the dial stops responding after a few idle minutes until the Nuimo is touched. Uses more battery, so best when it is plugged in.")
                 Toggle("Show feedback on the Nuimo", isOn: $store.config.ledFeedback)
                     .toggleStyle(.checkbox)
             }

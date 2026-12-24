@@ -59,6 +59,7 @@ It also accepts a raw pattern: 81 characters, row by row, with `#` for a lit LED
 - Mappings are stored in `~/Library/Application Support/NuimoBar/config.json`.
 - Notification detection reads banners through Accessibility, because macOS has no public API for it. It only sees banners that actually appear, so notifications hidden by a Focus mode are not shown.
 - Mission Control actions use a private macOS call and may stop working in a future macOS release.
+- The Nuimo stops reading the dial after a few idle minutes until it is touched. **Keep dial awake** in Settings prevents that by sending a blank frame about every 20 seconds; it uses more battery, so it suits a Nuimo that stays plugged in.
 - If hover is erratic, use **Calibrate Hover Sensor…** in the menu with nothing above the Nuimo.
 - The Bluetooth protocol follows Senic's open-source [nuimo-swift](https://github.com/getsenic/nuimo-swift) SDK.
 
